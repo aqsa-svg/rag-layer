@@ -1,0 +1,102 @@
+[
+  {
+    "paper": "attention_transformer",
+    "question": "What is the core architectural innovation introduced in the Transformer model?",
+    "ground_truth": "The Transformer replaces recurrent and convolutional layers entirely with a multi-head self-attention mechanism. Each position in the sequence can attend to every other position in a single layer, allowing the model to capture long-range dependencies without sequential computation. The encoder-decoder architecture uses stacked self-attention and point-wise feed-forward layers, with positional encodings added to the input embeddings to preserve sequence order information."
+  },
+  {
+    "paper": "attention_transformer",
+    "question": "How does multi-head attention differ from single-head attention in the Transformer?",
+    "ground_truth": "Multi-head attention runs the attention function in parallel across h different representation subspaces. Each head projects queries, keys, and values into lower-dimensional spaces using learned linear projections, computes attention independently, and concatenates the outputs before a final linear projection. This allows the model to jointly attend to information from different positions and different representational subspaces simultaneously, whereas single-head attention averages over these subspaces, limiting representational capacity."
+  },
+  {
+    "paper": "attention_transformer",
+    "question": "Why do the authors of the Transformer paper use positional encodings, and what form do they take?",
+    "ground_truth": "Since the Transformer contains no recurrence or convolution, it has no inherent notion of token order. Positional encodings are added to the input embeddings to inject sequence position information. The paper uses sine and cosine functions of different frequencies: PE(pos, 2i) = sin(pos / 10000^(2i/d_model)) and PE(pos, 2i+1) = cos(pos / 10000^(2i/d_model)). This fixed encoding allows the model to generalise to sequence lengths longer than those seen during training."
+  },
+  {
+    "paper": "rag_original",
+    "question": "What problem does Retrieval-Augmented Generation (RAG) solve that standard parametric language models cannot?",
+    "ground_truth": "Standard parametric language models store all knowledge in their weights, making it difficult to update knowledge without retraining and causing hallucinations when queried about facts outside the training distribution. RAG augments the model with a non-parametric memory: a dense vector index over a large document corpus. At inference time, relevant documents are retrieved and concatenated with the query as context, allowing the model to produce knowledge-grounded answers that can be updated by changing the document corpus without retraining the model."
+  },
+  {
+    "paper": "rag_original",
+    "question": "What are the two RAG formulations proposed in the original RAG paper?",
+    "ground_truth": "The original RAG paper proposes RAG-Sequence and RAG-Token. In RAG-Sequence, the same retrieved document is used to generate the entire output sequence, and the final probability marginalises over the top-K documents. In RAG-Token, each output token can be generated conditioned on a different retrieved document, allowing the model to draw on multiple documents within a single generated response. RAG-Token is more flexible but computationally heavier."
+  },
+  {
+    "paper": "rag_original",
+    "question": "How does RAG retrieve documents, and what retriever does the original paper use?",
+    "ground_truth": "RAG uses a dense passage retriever (DPR) where both the query and document passages are encoded into dense vectors using BERT-based bi-encoders. Maximum Inner Product Search (MIPS) is performed using FAISS to find the top-K most relevant passages. The query encoder and document encoder are trained jointly with the generative model end-to-end, so retrieval is optimised for generation quality rather than just relevance ranking."
+  },
+  {
+    "paper": "ragas_eval",
+    "question": "What four metrics does RAGAS use to evaluate a RAG pipeline, and what does each measure?",
+    "ground_truth": "RAGAS evaluates RAG pipelines with four metrics: (1) Faithfulness measures whether the generated answer is factually consistent with the retrieved context, computed as the fraction of answer statements that can be inferred from the context. (2) Answer Relevancy measures how pertinent the answer is to the question using cosine similarity between the question and generated pseudo-questions from the answer. (3) Context Precision measures whether the relevant chunks are ranked higher than irrelevant ones. (4) Context Recall measures the extent to which the retrieved context covers the ground-truth answer."
+  },
+  {
+    "paper": "ragas_eval",
+    "question": "How does RAGAS compute the faithfulness metric?",
+    "ground_truth": "RAGAS computes faithfulness by first using an LLM to decompose the generated answer into a set of atomic factual statements. It then checks each statement against the retrieved context using an LLM-as-judge to determine whether the statement can be inferred from the context. Faithfulness is the ratio of context-supported statements to total statements. A score of 1.0 means every claim in the answer is grounded in the retrieved passages, while lower scores indicate hallucinated or unsupported content."
+  },
+  {
+    "paper": "ragas_eval",
+    "question": "What is the key advantage of RAGAS over traditional RAG evaluation approaches?",
+    "ground_truth": "Traditional RAG evaluation requires expensive human annotations and often focuses only on end-to-end answer quality, making it hard to diagnose whether failures come from retrieval or generation. RAGAS provides reference-free component-level evaluation: faithfulness and answer relevancy do not require ground-truth answers, enabling automated evaluation at scale. This allows developers to identify specific failure modes — poor retrieval precision, context hallucination, irrelevant answers — and improve individual pipeline components without manual labelling."
+  },
+  {
+    "paper": "sentence_bert",
+    "question": "What limitation of BERT does Sentence-BERT (SBERT) address, and how?",
+    "ground_truth": "Standard BERT computes sentence similarity by passing sentence pairs through the network with cross-attention, which requires O(n²) inference operations for n sentences — computationally prohibitive for semantic search or clustering over large corpora. SBERT addresses this by fine-tuning BERT with a siamese and triplet network structure to produce fixed-size sentence embeddings. Each sentence is encoded independently, and similarity is computed by cosine distance between the embeddings, reducing semantic similarity search from 65 hours to about 5 seconds for 10,000 sentences."
+  },
+  {
+    "paper": "sentence_bert",
+    "question": "What training objective does SBERT use for natural language inference tasks?",
+    "ground_truth": "For NLI tasks, SBERT uses a siamese network with a classification objective. Two sentences are each encoded by a shared BERT model with mean-pooling to produce embeddings u and v. The element-wise difference |u - v| and the concatenation [u; v; |u - v|] are passed to a softmax classifier trained to predict entailment, contradiction, or neutral. The NLI training signal teaches the model to push semantically related sentences closer and dissimilar sentences farther apart in the embedding space."
+  },
+  {
+    "paper": "sentence_bert",
+    "question": "How does SBERT pooling work, and which pooling strategy does the paper recommend?",
+    "ground_truth": "SBERT experiments with three pooling strategies applied to BERT's output token embeddings: CLS token pooling (using the special classification token), mean pooling (averaging all token embeddings), and max pooling (taking the element-wise maximum across tokens). The paper recommends mean pooling as it consistently outperforms CLS and max pooling across semantic textual similarity benchmarks, producing more stable and representative sentence-level representations."
+  },
+  {
+    "paper": "lost_in_middle",
+    "question": "What is the lost-in-the-middle phenomenon in long-context language models?",
+    "ground_truth": "Lost-in-the-middle refers to the finding that large language models perform significantly worse at using information located in the middle of long input contexts compared to information at the beginning or end. When relevant documents are placed in the middle of a long context window, model performance degrades substantially even though the context is within the model's nominal context length. This creates a U-shaped performance curve: models best utilise information at the start (primacy bias) and end (recency bias) of the context."
+  },
+  {
+    "paper": "lost_in_middle",
+    "question": "What are the practical implications of lost-in-the-middle for RAG system design?",
+    "ground_truth": "The lost-in-the-middle finding suggests RAG systems should avoid placing the most relevant retrieved documents in the middle of the context. Practical mitigations include: placing high-relevance documents at the beginning or end of the context window, limiting the number of retrieved passages to reduce context length, using reranking to ensure the most important passages are positioned at context boundaries, and developing retrieval strategies that prefer fewer, higher-quality passages over many marginally relevant ones."
+  },
+  {
+    "paper": "lost_in_middle",
+    "question": "How does the number of retrieved documents affect RAG performance according to the lost-in-the-middle study?",
+    "ground_truth": "The lost-in-the-middle study shows that increasing the number of retrieved documents generally hurts performance because it lengthens the context and pushes relevant information toward the middle. Models show strong performance with a small number of relevant documents (e.g., 1-5) but degrade as the document count grows to 10, 20, or 30 even when the relevant document is always present. This suggests that retrieval precision is more important than recall for RAG systems, and aggressive top-K cutoffs with good reranking outperform retrieving many documents."
+  },
+  {
+    "paper": "hyde_paper",
+    "question": "What is the core idea behind HyDE (Hypothetical Document Embeddings)?",
+    "ground_truth": "HyDE improves zero-shot dense retrieval by using an LLM to generate a hypothetical document that would answer the query, even if the generated document is factually incorrect. This hypothetical document is then encoded into an embedding using a contrastive encoder, and the embedding is used to retrieve real documents from the corpus. The intuition is that the hypothetical document captures the relevant vocabulary, style, and semantic structure of a relevant passage better than the raw query, bridging the lexical gap between questions and answers in embedding space."
+  },
+  {
+    "paper": "hyde_paper",
+    "question": "How does HyDE handle the fact that the LLM-generated hypothetical document may contain factual errors?",
+    "ground_truth": "HyDE is designed to be robust to factual errors in the generated hypothetical document. The contrastive encoder maps the hypothetical document to an embedding that captures semantic and topical similarity rather than exact factual content. The embedding is then used to find real, factually accurate documents from the corpus via nearest-neighbour search. Because the retrieval step grounds the answer in real documents, factual inaccuracies in the hypothetical document affect retrieval quality but not the final answer. The method relies on the encoder filtering out noise while preserving relevance signals."
+  },
+  {
+    "paper": "self_rag",
+    "question": "What are reflection tokens in Self-RAG, and what purpose do they serve?",
+    "ground_truth": "Self-RAG introduces special reflection tokens that the language model generates to control its own retrieval and generation behaviour. The key tokens are: Retrieve (decides whether to retrieve documents for the current segment), ISREL (assesses whether retrieved documents are relevant to the query), ISSUP (judges whether the generated output is supported by the retrieved document), and ISUSE (evaluates whether the overall response is useful). These tokens allow the model to self-evaluate and adaptively decide when retrieval is needed rather than always retrieving, reducing unnecessary retrieval overhead and improving output quality."
+  },
+  {
+    "paper": "self_rag",
+    "question": "How does Self-RAG differ from standard RAG in terms of retrieval frequency?",
+    "ground_truth": "Standard RAG always retrieves documents for every query, regardless of whether retrieval is actually needed. Self-RAG trains the model to decide on-the-fly whether retrieval is necessary by generating a Retrieve token. For queries the model can answer from its parametric knowledge, it skips retrieval entirely. For complex or knowledge-intensive queries, it retrieves and may perform multiple retrieval steps during generation. This adaptive retrieval reduces latency for simple queries and avoids distracting the model with irrelevant retrieved passages."
+  },
+  {
+    "paper": "cross_paper",
+    "question": "How do SBERT embeddings relate to the dense retrieval component used in the original RAG system?",
+    "ground_truth": "Both SBERT and the DPR retriever in the original RAG system use the same fundamental approach: a BERT-based bi-encoder that independently encodes queries and passages into dense vectors, with similarity computed by dot product or cosine distance. SBERT focuses on producing high-quality general-purpose sentence embeddings optimised for semantic textual similarity benchmarks, while DPR is fine-tuned specifically for passage retrieval using question-answer pairs. The architectural similarity means techniques from SBERT, such as mean pooling and NLI pre-training, have influenced subsequent dense retrievers used in RAG systems."
+  }
+]

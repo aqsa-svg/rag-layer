@@ -1,0 +1,19 @@
+# Environment
+.env
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated at runtime – too large for git
+chroma_db/
+nodes_cache.pkl
+eval_results/
+
+# FastEmbed / FlashRank model cache
+.cache/
+*.onnx
+
+# OS
+.DS_Store
+Thumbs.db
