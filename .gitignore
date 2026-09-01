@@ -17,3 +17,7 @@ eval_results/
 # OS
 .DS_Store
 Thumbs.db
+
+# duplicate top-level copies of the data/ corpus
+/*.pdf
+!data/*.pdf
